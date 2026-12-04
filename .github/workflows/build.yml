@@ -143,3 +143,46 @@ jobs:
           name: dclinic-android
           path: dclinic-android.apk
           retention-days: 7
+
+  macos:
+    name: macOS (Rust bridge + Flutter)
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - name: Build bindings-flutter (debug, for FFI tests)
+        run: cargo build -p bindings-flutter
+      - name: Analyze Flutter app
+        working-directory: app
+        run: flutter analyze
+      - name: Run Flutter & Rust FFI bridge tests
+        working-directory: app
+        run: flutter test
+      - name: Build bindings-flutter (release)
+        run: cargo build -p bindings-flutter --release
+      - name: Build macOS Flutter app (release)
+        working-directory: app
+        run: flutter build macos --release
+      - name: Bundle libbindings_flutter.dylib and package macOS app
+        run: |
+          APP_BUNDLE="app/build/macos/Build/Products/Release/dclinic_app.app"
+          FRAMEWORKS_DIR="${APP_BUNDLE}/Contents/Frameworks"
+          mkdir -p "$FRAMEWORKS_DIR"
+          cp target/release/libbindings_flutter.dylib "${FRAMEWORKS_DIR}/libbindings_flutter.dylib"
+          install_name_tool -id "@rpath/libbindings_flutter.dylib" "${FRAMEWORKS_DIR}/libbindings_flutter.dylib"
+          codesign --force --sign - "${FRAMEWORKS_DIR}/libbindings_flutter.dylib"
+          codesign --force --deep --sign - "$APP_BUNDLE"
+          test -f "${FRAMEWORKS_DIR}/libbindings_flutter.dylib"
+          ditto -c -k --sequesterRsrc --keepParent "$APP_BUNDLE" dclinic-macos-arm64.zip
+      - name: Upload macOS release archive
+        uses: actions/upload-artifact@v7
+        with:
+          name: dclinic-macos-arm64
+          path: dclinic-macos-arm64.zip
+          retention-days: 7
