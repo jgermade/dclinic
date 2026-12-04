@@ -38,8 +38,7 @@ mod tests {
             .await
             .expect("read body")
             .to_bytes();
-        let payload: HealthResponse =
-            serde_json::from_slice(&bytes).expect("parse health json");
+        let payload: HealthResponse = serde_json::from_slice(&bytes).expect("parse health json");
         assert_eq!(payload, HealthResponse::ok(env!("CARGO_PKG_VERSION")));
     }
 }

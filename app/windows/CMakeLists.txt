@@ -102,6 +102,19 @@ install(CODE "
 install(DIRECTORY "${PROJECT_BUILD_DIR}/${FLUTTER_ASSET_DIR_NAME}"
   DESTINATION "${INSTALL_BUNDLE_DATA_DIR}" COMPONENT Runtime)
 
+# Install the Rust bindings-flutter DLL next to the Windows executable.
+set(RUST_WORKSPACE_TARGET_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../target")
+install(FILES "${RUST_WORKSPACE_TARGET_DIR}/debug/bindings_flutter.dll"
+  DESTINATION "${INSTALL_BUNDLE_LIB_DIR}"
+  CONFIGURATIONS Debug
+  COMPONENT Runtime
+  OPTIONAL)
+install(FILES "${RUST_WORKSPACE_TARGET_DIR}/release/bindings_flutter.dll"
+  DESTINATION "${INSTALL_BUNDLE_LIB_DIR}"
+  CONFIGURATIONS Profile;Release
+  COMPONENT Runtime
+  OPTIONAL)
+
 # Install the AOT library on non-Debug builds only.
 install(FILES "${AOT_LIBRARY}" DESTINATION "${INSTALL_BUNDLE_DATA_DIR}"
   CONFIGURATIONS Profile;Release

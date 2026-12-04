@@ -15,9 +15,7 @@ async fn main() {
         .parse()
         .expect("valid DCLINIC_BIND_ADDR socket address");
 
-    let listener = TcpListener::bind(addr)
-        .await
-        .expect("bind TCP listener");
+    let listener = TcpListener::bind(addr).await.expect("bind TCP listener");
 
     tracing::info!(%addr, "dclinic server listening");
 
