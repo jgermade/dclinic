@@ -7,9 +7,27 @@ import 'frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
+// These functions are ignored because they are not marked as `pub`: `parse_status`
+
 /// Smoke-test entry point used to verify the Rust–Flutter bridge end to end.
 String ping({required String message}) =>
     RustLib.instance.api.crateApiPing(message: message);
 
 /// Returns the version of the underlying `client-core` crate.
 String clientCoreVersion() => RustLib.instance.api.crateApiClientCoreVersion();
+
+/// Validates an appointment status transition using the shared `api-types` domain rules.
+bool canTransitionAppointmentStatus({
+  required String from,
+  required String to,
+}) => RustLib.instance.api.crateApiCanTransitionAppointmentStatus(
+  from: from,
+  to: to,
+);
+
+/// Prototype-only card + PIN check executed in Rust to validate the quick-switch FFI flow.
+///
+/// Production will use cryptographic RFID authentication (DESFire EV2/EV3 or NTAG 424 DNA)
+/// and server-side Argon2 verification.
+String? verifyDemoCardPin({required String cardId, required String pin}) =>
+    RustLib.instance.api.crateApiVerifyDemoCardPin(cardId: cardId, pin: pin);
