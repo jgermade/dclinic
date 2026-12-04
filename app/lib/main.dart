@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:flutter/services.dart';
+import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'prototypes/bridge_a11y_prototype.dart';
@@ -10,10 +13,38 @@ import 'prototypes/schedule_prototype.dart';
 import 'services/bridge_service.dart';
 import 'src/rust/frb_generated.dart';
 
+ExternalLibrary? _resolveExternalLibrary() {
+  if (Platform.isMacOS) {
+    try {
+      return ExternalLibrary.open('@rpath/libbindings_flutter.dylib');
+    } catch (_) {
+      // Fall back to flutter_rust_bridge default loader (e.g. non-packaged runs).
+    }
+  }
+  return null;
+}
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await RustLib.init();
-  runApp(const DclinicApp());
+  try {
+    await RustLib.init(externalLibrary: _resolveExternalLibrary());
+    runApp(const DclinicApp());
+  } catch (error, stackTrace) {
+    runApp(
+      MaterialApp(
+        title: 'dclinic — Startup Error',
+        home: Scaffold(
+          appBar: AppBar(title: const Text('dclinic — Startup Error')),
+          body: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: SelectableText(
+              'Failed to initialize Rust bridge:\n\n$error\n\n$stackTrace',
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class DclinicApp extends StatelessWidget {

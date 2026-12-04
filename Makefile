@@ -39,10 +39,3 @@ up:
 build:
 	cargo build --workspace --release
 	cd app && flutter build $(FLUTTER_PLATFORM) --release
-ifeq ($(FLUTTER_PLATFORM),macos)
-	mkdir -p app/build/macos/Build/Products/Release/dclinic_app.app/Contents/Frameworks
-	cp target/release/libbindings_flutter.dylib app/build/macos/Build/Products/Release/dclinic_app.app/Contents/Frameworks/
-	install_name_tool -id "@rpath/libbindings_flutter.dylib" app/build/macos/Build/Products/Release/dclinic_app.app/Contents/Frameworks/libbindings_flutter.dylib
-	codesign --force --sign - app/build/macos/Build/Products/Release/dclinic_app.app/Contents/Frameworks/libbindings_flutter.dylib
-	codesign --force --deep --sign - app/build/macos/Build/Products/Release/dclinic_app.app
-endif
