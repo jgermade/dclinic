@@ -1,9 +1,18 @@
-# boilerplait
+# dclinic
 
-A project template with built-in conventions for AI coding agents.
+Dental clinic management software for patients, scheduling, clinical records, staff, and billing, targeting desktop (Windows) and Android.
 
-- [`AGENTS.md`](AGENTS.md) — rules for agents (`CLAUDE.md` symlinks to it).
-- [`ROADMAP/`](ROADMAP/) — project plan by date, with Mermaid Gantt diagrams.
-- [`RECORD/`](RECORD/) — project memory (`.WIP` append-only, `.completed` read-only).
+## Stack
 
-All code and documentation in this repository are written in English.
+- **Backend:** Rust (`axum` + `tower`), PostgreSQL + `sqlx`, OpenAPI contract
+- **Shared client core:** Rust (`api-types`, `client-core`, `bindings-flutter` via `flutter_rust_bridge`)
+- **Client UI:** Flutter (desktop and Android)
+
+## Project documentation
+
+- [`ROADMAP/2026-12-04/overview.md`](ROADMAP/2026-12-04/overview.md) — current project plan, architecture, phases, and risks.
+- [`ROADMAP/2026-12-04/validation-prototypes.md`](ROADMAP/2026-12-04/validation-prototypes.md) — Flutter + Rust validation sprint plan.
+- [`RECORD/`](RECORD/) — project memory and decision log (`.WIP` append-only, `.completed` read-only).
+- [`AGENTS.md`](AGENTS.md) — repository conventions for AI agents and contributors (`CLAUDE.md` symlinks to it).
+
+All code, commit messages, and Markdown documentation in this repository are written in English.
